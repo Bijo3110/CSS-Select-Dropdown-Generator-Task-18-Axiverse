@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Select Dropdown Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #4550E6 0%, #2D35A8 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            pointer-events: none;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: -50%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+            pointer-events: none;
+            animation: float2 25s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-100px, 100px) rotate(180deg); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(100px, -100px) rotate(-180deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255,255,255,0.1);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4550E6 0%, #5A64F0 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.3;
+            animation: slidePattern 30s linear infinite;
+        }
+
+        @keyframes slidePattern {
+            0% { background-position: 0 0; }
+            100% { background-position: 60px 60px; }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            font-size: 0.8em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255,255,255,0.4);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255,255,255,0);
+            }
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.15em;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 0;
+            min-height: 700px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            max-height: 700px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #F8F9FC;
+            border-right: 1px solid #E5E7EB;
+        }
+
+        .controls::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .controls::-webkit-scrollbar-track {
+            background: #E5E7EB;
+        }
+
+        .controls::-webkit-scrollbar-thumb {
+            background: #4550E6;
+            border-radius: 10px;
+        }
+
+        .controls::-webkit-scrollbar-thumb:hover {
+            background: #3640D0;
+        }
+
+        .control-group {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-bottom: none;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-out backwards;
+        }
+
+        .control-group:nth-child(1) { animation-delay: 0.1s; }
+        .control-group:nth-child(2) { animation-delay: 0.2s; }
+        .control-group:nth-child(3) { animation-delay: 0.3s; }
+        .control-group:nth-child(4) { animation-delay: 0.4s; }
+        .control-group:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .control-group:first-child {
+            border-radius: 16px 16px 0 0;
+        }
+
+        .control-group:last-child {
+            border-radius: 0 0 16px 16px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .control-group:hover {
+            box-shadow: 0 4px 12px rgba(69, 80, 230, 0.08);
+            position: relative;
+            z-index: 1;
+        }
+
+        .control-group h3 {
+            padding: 22px 24px;
+            margin: 0;
+            color: #1F2937;
+            font-size: 1.05em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .control-group h3:hover {
+            background: #F9FAFB;
+            color: #4550E6;
+        }
+
+        .control-group h3::after {
+            content: '▼';
+            font-size: 0.7em;
+            transition: transform 0.3s;
+            color: #4550E6;
+            font-weight: 900;
+        }
+
+        .control-group.collapsed h3::after {
+            transform: rotate(-90deg);
+        }
+
+        .control-content {
+            padding: 0 24px 24px 24px;
+            max-height: 800px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .control-group.collapsed .control-content {
+            max-height: 0;
+            padding: 0 24px;
+        }
+
+        .control-row {
+            margin-bottom: 24px;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-row label {
+            display: block;
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 10px;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        .color-input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="color"] {
+            width: 56px;
+            height: 56px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            cursor: pointer;
+            padding: 4px;
+            transition: all 0.2s;
+        }
+
+        input[type="color"]:hover {
+            border-color: #4550E6;
+            transform: scale(1.05);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4550E6;
+            box-shadow: 0 0 0 4px rgba(69, 80, 230, 0.1);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #4550E6 0%, #4550E6 var(--value), #E5E7EB var(--value), #E5E7EB 100%);
+            outline: none;
+            -webkit-appearance: none;
+            transition: all 0.2s;
+        }
+
+        input[type="range"]:hover {
+            background: linear-gradient(to right, #3640D0 0%, #3640D0 var(--value), #D1D5DB var(--value), #D1D5DB 100%);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #4550E6;
+            box-shadow: 0 2px 8px rgba(69, 80, 230, 0.3);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(69, 80, 230, 0.4);
+            animation: glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 4px 12px rgba(69, 80, 230, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 20px rgba(69, 80, 230, 0.8);
+            }
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #4550E6;
+            box-shadow: 0 2px 8px rgba(69, 80, 230, 0.3);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(69, 80, 230, 0.4);
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4550E6;
+            box-shadow: 0 0 0 4px rgba(69, 80, 230, 0.1);
+        }
+
+        .checkbox-group,
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-row,
+        .radio-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .checkbox-row:hover,
+        .radio-row:hover {
+            background: #F3F4F6;
+            animation: ripple 0.6s ease;
+        }
+
+        @keyframes ripple {
+            0% {
+                box-shadow: 0 0 0 0 rgba(69, 80, 230, 0.3);
+            }
+            100% {
+                box-shadow: 0 0 0 10px rgba(69, 80, 230, 0);
+            }
+        }
+
+        input[type="checkbox"],
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #4550E6;
+        }
+
+        .checkbox-row label,
+        .radio-row label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #F9FAFB;
+            border-radius: 12px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 56px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #D1D5DB;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: #4550E6;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .font-styles {
+            display: flex;
+            gap: 30px;
+        }
+
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            background: white;
+        }
+
+        .preview-box {
+            background: linear-gradient(135deg, #F9FAFB 0%, #F3F4F6 100%);
+            padding: 60px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+            border-bottom: 1px solid #E5E7EB;
+            position: relative;
+        }
+
+        .preview-box::before {
+            content: 'LIVE PREVIEW';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #9CA3AF;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+            animation: scaleIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .select-wrapper::after {
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .select-wrapper:hover::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        #previewSelect {
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        #previewSelect:hover {
+            transform: translateY(-2px);
+        }
+
+        .code-section {
+            background: #1E1E2E;
+            padding: 30px;
+            position: relative;
+            flex: 1;
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .code-section h3 {
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .code-section h3 i {
+            color: #4550E6;
+        }
+
+        .code-content {
+            background: #2A2A3E;
+            padding: 24px;
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            border: 1px solid rgba(69, 80, 230, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(69, 80, 230, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .code-content:hover::before {
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .code-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .code-content::-webkit-scrollbar-track {
+            background: #1E1E2E;
+            border-radius: 10px;
+        }
+
+        .code-content::-webkit-scrollbar-thumb {
+            background: #4550E6;
+            border-radius: 10px;
+        }
+
+        .code-content code {
+            color: #E5E7EB;
+        }
+
+        .css-property {
+            color: #A5B4FC;
+        }
+
+        .css-value {
+            color: #FCA5A5;
+        }
+
+        .css-selector {
+            color: #FCD34D;
+        }
+
+        .css-comment {
+            color: #86EFAC;
+        }
+
+        .copy-btn {
+            background: #4550E6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(69, 80, 230, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: #3640D0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(69, 80, 230, 0.4);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateY(-2px) rotate(0deg); }
+            25% { transform: translateY(-2px) rotate(-2deg); }
+            75% { transform: translateY(-2px) rotate(2deg); }
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn.copied {
+            background: #10B981;
+            animation: successPulse 0.6s ease;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .icon-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .icon-preview i {
+            color: #4550E6;
+            width: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid #E5E7EB;
+            }
+            
+            .font-styles {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+        /* Loading animation */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        /* Floating particles */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(69, 80, 230, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(69, 80, 230, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(69, 80, 230, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            animation: particleFloat 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        .header-content,
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>
+                    <span class="header-icon">🎨</span>
+                    CSS Select Dropdown Generator
+                </h1>
+                <p>Customize and generate beautiful CSS for your select dropdowns</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="controls">
+                <div class="control-group">
+                    <h3 onclick="toggleSection(this)">Select Properties</h3>
+                    <div class="control-content">
+                        <div class="control-row">
+                            <label>Background Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="bgColor" value="#ffffff">
+                                <input type="text" id="bgColorHex" value="#FFFFFF">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Font Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="textColor" value="#1F2937">
+                                <input type="text" id="textColorHex" value="#1F2937">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Font Size: <span id="fontSizeValue">16px</span></label>
+                            <input type="range" id="fontSize" min="12" max="32" value="16">
+                        </div>
+                        <div class="control-row">
+                            <label>Padding (Top/Bottom): <span id="paddingTBValue">14px</span></label>
+                            <input type="range" id="paddingTB" min="0" max="30" value="14">
+                        </div>
+                        <div class="control-row">
+                            <label>Padding (Left/Right): <span id="paddingLRValue">16px</span></label>
+                            <input type="range" id="paddingLR" min="0" max="50" value="16">
+                        </div>
+                        <div class="control-row">
+                            <label>Font Styles:</label>
+                            <div class="font-styles">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="fontBold">
+                                    <label for="fontBold">Bold</label>
+                                </div>
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="fontItalic">
+                                    <label for="fontItalic">Italics</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 onclick="toggleSection(this)">Border Properties</h3>
+                    <div class="control-content">
+                        <div class="control-row">
+                            <label>Border Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="borderColor" value="#E5E7EB">
+                                <input type="text" id="borderColorHex" value="#E5E7EB">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Border Width: <span id="borderWidthValue">2px</span></label>
+                            <input type="range" id="borderWidth" min="0" max="10" value="2">
+                        </div>
+                        <div class="control-row">
+                            <label>Border Style:</label>
+                            <select id="borderStyle">
+                                <option value="solid">solid</option>
+                                <option value="dashed">dashed</option>
+                                <option value="dotted">dotted</option>
+                                <option value="double">double</option>
+                                <option value="groove">groove</option>
+                                <option value="ridge">ridge</option>
+                                <option value="inset">inset</option>
+                                <option value="outset">outset</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label>Border Radius: <span id="borderRadiusValue">12px</span></label>
+                            <input type="range" id="borderRadius" min="0" max="50" value="12">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 onclick="toggleSection(this)">Arrow Properties</h3>
+                    <div class="control-content">
+                        <div class="control-row">
+                            <label>Arrow Icon:</label>
+                            <div class="radio-group">
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowChevron" name="arrowStyle" value="chevron-down" checked>
+                                    <label for="arrowChevron" class="icon-preview">
+                                        <i class="fa-solid fa-chevron-down"></i> Chevron Down
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowAngleDown" name="arrowStyle" value="angle-down">
+                                    <label for="arrowAngleDown" class="icon-preview">
+                                        <i class="fa-solid fa-angle-down"></i> Angle Down
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowCaretDown" name="arrowStyle" value="caret-down">
+                                    <label for="arrowCaretDown" class="icon-preview">
+                                        <i class="fa-solid fa-caret-down"></i> Caret Down
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowCircleDown" name="arrowStyle" value="circle-chevron-down">
+                                    <label for="arrowCircleDown" class="icon-preview">
+                                        <i class="fa-solid fa-circle-chevron-down"></i> Circle Chevron
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowAnglesDown" name="arrowStyle" value="angles-down">
+                                    <label for="arrowAnglesDown" class="icon-preview">
+                                        <i class="fa-solid fa-angles-down"></i> Double Chevron
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowSortDown" name="arrowStyle" value="sort-down">
+                                    <label for="arrowSortDown" class="icon-preview">
+                                        <i class="fa-solid fa-sort-down"></i> Sort Down
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowArrowDown" name="arrowStyle" value="arrow-down">
+                                    <label for="arrowArrowDown" class="icon-preview">
+                                        <i class="fa-solid fa-arrow-down"></i> Arrow Down
+                                    </label>
+                                </div>
+                                <div class="radio-row">
+                                    <input type="radio" id="arrowLongArrowDown" name="arrowStyle" value="arrow-down-long">
+                                    <label for="arrowLongArrowDown" class="icon-preview">
+                                        <i class="fa-solid fa-arrow-down-long"></i> Long Arrow
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Arrow Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="arrowColor" value="#4550E6">
+                                <input type="text" id="arrowColorHex" value="#4550E6">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Arrow Size: <span id="arrowSizeValue">16px</span></label>
+                            <input type="range" id="arrowSize" min="10" max="30" value="16">
+                        </div>
+                        <div class="control-row">
+                            <label>Arrow Position (from right): <span id="arrowPositionValue">16px</span></label>
+                            <input type="range" id="arrowPosition" min="5" max="40" value="16">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 onclick="toggleSection(this)">Active/Focus Properties</h3>
+                    <div class="control-content">
+                        <div class="control-row">
+                            <label>Background Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="activeBgColor" value="#F9FAFB">
+                                <input type="text" id="activeBgColorHex" value="#F9FAFB">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Border Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="activeBorderColor" value="#4550E6">
+                                <input type="text" id="activeBorderColorHex" value="#4550E6">
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label>Border Width: <span id="activeBorderWidthValue">2px</span></label>
+                            <input type="range" id="activeBorderWidth" min="0" max="10" value="2">
+                        </div>
+                        <div class="control-row">
+                            <label>Border Style:</label>
+                            <select id="activeBorderStyle">
+                                <option value="solid">solid</option>
+                                <option value="dashed">dashed</option>
+                                <option value="dotted">dotted</option>
+                                <option value="double">double</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 onclick="toggleSection(this)">Shadow Properties</h3>
+                    <div class="control-content">
+                        <div class="toggle-switch">
+                            <label class="switch">
+                                <input type="checkbox" id="includeShadow" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <label for="includeShadow" style="margin: 0; cursor: pointer; font-weight: 500; color: #374151;">Include Shadow?</label>
+                        </div>
+                        <div class="control-row">
+                            <label>Horizontal Length: <span id="shadowHValue">0px</span></label>
+                            <input type="range" id="shadowH" min="-20" max="20" value="0">
+                        </div>
+                        <div class="control-row">
+                            <label>Vertical Length: <span id="shadowVValue">4px</span></label>
+                            <input type="range" id="shadowV" min="-20" max="20" value="4">
+                        </div>
+                        <div class="control-row">
+                            <label>Blur Radius: <span id="shadowBlurValue">12px</span></label>
+                            <input type="range" id="shadowBlur" min="0" max="30" value="12">
+                        </div>
+                        <div class="control-row">
+                            <label>Spread: <span id="shadowSpreadValue">0px</span></label>
+                            <input type="range" id="shadowSpread" min="-10" max="10" value="0">
+                        </div>
+                        <div class="control-row">
+                            <label>Shadow Color:</label>
+                            <div class="color-input-group">
+                                <input type="color" id="shadowColor" value="#4550E620">
+                                <input type="text" id="shadowColorHex" value="#4550E620">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <div class="preview-box">
+                    <div class="select-wrapper" id="selectWrapper">
+                        <select id="previewSelect">
+                            <option value="">Select an option...</option>
+                            <option value="option1">Option 1</option>
+                            <option value="option2">Option 2</option>
+                            <option value="option3">Option 3</option>
+                            <option value="option4">Option 4</option>
+                            <option value="option5">Option 5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <h3><i class="fa-solid fa-code"></i> Generated CSS & HTML</h3>
+                        <button class="copy-btn" onclick="copyCode()">
+                            <i class="fa-solid fa-copy"></i> Copy Code
+                        </button>
+                    </div>
+                    <div class="code-content">
+                        <code id="generatedCode"></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Icon mapping
+        const iconMap = {
+            'chevron-down': '\uf078',
+            'angle-down': '\uf107',
+            'caret-down': '\uf0d7',
+            'circle-chevron-down': '\uf13a',
+            'angles-down': '\uf103',
+            'sort-down': '\uf0dd',
+            'arrow-down': '\uf063',
+            'arrow-down-long': '\uf175'
+        };
+
+        // Toggle accordion sections
+        function toggleSection(header) {
+            const group = header.parentElement;
+            group.classList.toggle('collapsed');
+        }
+
+        const previewSelect = document.getElementById('previewSelect');
+        const selectWrapper = document.getElementById('selectWrapper');
+        const generatedCode = document.getElementById('generatedCode');
+
+        // Sync color pickers with hex inputs
+        function syncColorToHex(colorId, hexId) {
+            const colorInput = document.getElementById(colorId);
+            const hexInput = document.getElementById(hexId);
+            
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value.toUpperCase();
+                updatePreview();
+            });
+            
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9A-F]{6,8}$/i.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updatePreview();
+                }
+            });
+        }
+
+        syncColorToHex('bgColor', 'bgColorHex');
+        syncColorToHex('textColor', 'textColorHex');
+        syncColorToHex('borderColor', 'borderColorHex');
+        syncColorToHex('activeBgColor', 'activeBgColorHex');
+        syncColorToHex('activeBorderColor', 'activeBorderColorHex');
+        syncColorToHex('shadowColor', 'shadowColorHex');
+        syncColorToHex('arrowColor', 'arrowColorHex');
+
+        // Range sliders with value display and gradient update
+        const rangeInputs = {
+            fontSize: 'px',
+            paddingTB: 'px',
+            paddingLR: 'px',
+            borderWidth: 'px',
+            borderRadius: 'px',
+            arrowSize: 'px',
+            arrowPosition: 'px',
+            activeBorderWidth: 'px',
+            shadowH: 'px',
+            shadowV: 'px',
+            shadowBlur: 'px',
+            shadowSpread: 'px'
+        };
+
+        Object.keys(rangeInputs).forEach(id => {
+            const input = document.getElementById(id);
+            const valueSpan = document.getElementById(id + 'Value');
+            
+            function updateRangeBackground() {
+                const value = (input.value - input.min) / (input.max - input.min) * 100;
+                input.style.setProperty('--value', value + '%');
+            }
+            
+            input.addEventListener('input', () => {
+                valueSpan.textContent = input.value + rangeInputs[id];
+                updateRangeBackground();
+                updatePreview();
+            });
+            
+            updateRangeBackground();
+        });
+
+        // Arrow style radio buttons
+        document.querySelectorAll('input[name="arrowStyle"]').forEach(radio => {
+            radio.addEventListener('change', updatePreview);
+        });
+
+        // Other input listeners
+        ['borderStyle', 'activeBorderStyle', 'includeShadow', 'fontBold', 'fontItalic'].forEach(id => {
+            document.getElementById(id).addEventListener('change', updatePreview);
+        });
+
+        function updatePreview() {
+            const paddingTB = document.getElementById('paddingTB').value;
+            const paddingLR = document.getElementById('paddingLR').value;
+            const fontBold = document.getElementById('fontBold').checked;
+            const fontItalic = document.getElementById('fontItalic').checked;
+            const arrowIcon = document.querySelector('input[name="arrowStyle"]:checked').value;
+            const arrowColor = document.getElementById('arrowColor').value;
+            const arrowSize = document.getElementById('arrowSize').value;
+            const arrowPosition = document.getElementById('arrowPosition').value;
+            
+            // Calculate right padding to accommodate arrow
+            const totalPaddingRight = parseInt(paddingLR) + parseInt(arrowSize) + parseInt(arrowPosition);
+            
+            const styles = {
+                backgroundColor: document.getElementById('bgColor').value,
+                color: document.getElementById('textColor').value,
+                fontSize: document.getElementById('fontSize').value + 'px',
+                padding: `${paddingTB}px ${totalPaddingRight}px ${paddingTB}px ${paddingLR}px`,
+                border: `${document.getElementById('borderWidth').value}px ${document.getElementById('borderStyle').value} ${document.getElementById('borderColor').value}`,
+                borderRadius: document.getElementById('borderRadius').value + 'px',
+                fontWeight: fontBold ? 'bold' : 'normal',
+                fontStyle: fontItalic ? 'italic' : 'normal',
+                cursor: 'pointer',
+                appearance: 'none',
+                WebkitAppearance: 'none',
+                MozAppearance: 'none',
+                outline: 'none',
+                transition: 'all 0.3s ease'
+            };
+
+            // Add shadow if enabled
+            if (document.getElementById('includeShadow').checked) {
+                const shadowH = document.getElementById('shadowH').value;
+                const shadowV = document.getElementById('shadowV').value;
+                const shadowBlur = document.getElementById('shadowBlur').value;
+                const shadowSpread = document.getElementById('shadowSpread').value;
+                const shadowColor = document.getElementById('shadowColor').value;
+                styles.boxShadow = `${shadowH}px ${shadowV}px ${shadowBlur}px ${shadowSpread}px ${shadowColor}`;
+            } else {
+                styles.boxShadow = 'none';
+            }
+
+            Object.assign(previewSelect.style, styles);
+            
+            // Update arrow icon
+            selectWrapper.style.setProperty('--arrow-content', `'${iconMap[arrowIcon]}'`);
+            selectWrapper.style.setProperty('--arrow-color', arrowColor);
+            selectWrapper.style.setProperty('--arrow-size', arrowSize + 'px');
+            selectWrapper.style.setProperty('--arrow-right', arrowPosition + 'px');
+            
+            // Create dynamic styles for wrapper and active/focus states
+            updateDynamicStyles();
+            generateCode();
+        }
+
+        function updateDynamicStyles() {
+            // Remove old style element if exists
+            let styleEl = document.getElementById('dynamic-select-styles');
+            if (styleEl) {
+                styleEl.remove();
+            }
+            
+            // Create new style element
+            styleEl = document.createElement('style');
+            styleEl.id = 'dynamic-select-styles';
+            
+            const activeBg = document.getElementById('activeBgColor').value;
+            const activeBorder = document.getElementById('activeBorderColor').value;
+            const activeBorderWidth = document.getElementById('activeBorderWidth').value;
+            const activeBorderStyle = document.getElementById('activeBorderStyle').value;
+            
+            styleEl.textContent = `
+                .select-wrapper::after {
+                    content: var(--arrow-content);
+                    color: var(--arrow-color);
+                    font-size: var(--arrow-size);
+                    right: var(--arrow-right);
+                }
+                
+                #previewSelect:focus,
+                #previewSelect:active {
+                    background-color: ${activeBg} !important;
+                    border: ${activeBorderWidth}px ${activeBorderStyle} ${activeBorder} !important;
+                    box-shadow: 0 0 0 4px rgba(69, 80, 230, 0.1) !important;
+                }
+            `;
+            
+            document.head.appendChild(styleEl);
+        }
+
+        function generateCode() {
+            const paddingTB = document.getElementById('paddingTB').value;
+            const paddingLR = document.getElementById('paddingLR').value;
+            const fontBold = document.getElementById('fontBold').checked;
+            const fontItalic = document.getElementById('fontItalic').checked;
+            const arrowIcon = document.querySelector('input[name="arrowStyle"]:checked').value;
+            const arrowColor = document.getElementById('arrowColor').value;
+            const arrowSize = document.getElementById('arrowSize').value;
+            const arrowPosition = document.getElementById('arrowPosition').value;
+            const totalPaddingRight = parseInt(paddingLR) + parseInt(arrowSize) + parseInt(arrowPosition);
+            
+            let shadowCSS = '';
+            if (document.getElementById('includeShadow').checked) {
+                const shadowH = document.getElementById('shadowH').value;
+                const shadowV = document.getElementById('shadowV').value;
+                const shadowBlur = document.getElementById('shadowBlur').value;
+                const shadowSpread = document.getElementById('shadowSpread').value;
+                const shadowColor = document.getElementById('shadowColor').value;
+                shadowCSS = `
+  <span class="css-property">box-shadow</span>: <span class="css-value">${shadowH}px ${shadowV}px ${shadowBlur}px ${shadowSpread}px ${shadowColor}</span>;`;
+            }
+
+            const code = `<span class="css-comment">&lt;!-- HTML Structure --&gt;</span>
+&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;
+
+&lt;div class="select-wrapper"&gt;
+  &lt;select&gt;
+    &lt;option&gt;Select an option...&lt;/option&gt;
+    &lt;option&gt;Option 1&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/div&gt;
+
+<span class="css-comment">/* CSS Styles */</span>
+<span class="css-selector">.select-wrapper</span> {
+  <span class="css-property">position</span>: <span class="css-value">relative</span>;
+  <span class="css-property">display</span>: <span class="css-value">inline-block</span>;
+}
+
+<span class="css-selector">.select-wrapper::after</span> {
+  <span class="css-property">content</span>: <span class="css-value">'${iconMap[arrowIcon]}'</span>;
+  <span class="css-property">font-family</span>: <span class="css-value">'Font Awesome 6 Free'</span>;
+  <span class="css-property">font-weight</span>: <span class="css-value">900</span>;
+  <span class="css-property">position</span>: <span class="css-value">absolute</span>;
+  <span class="css-property">top</span>: <span class="css-value">50%</span>;
+  <span class="css-property">right</span>: <span class="css-value">${arrowPosition}px</span>;
+  <span class="css-property">transform</span>: <span class="css-value">translateY(-50%)</span>;
+  <span class="css-property">color</span>: <span class="css-value">${arrowColor}</span>;
+  <span class="css-property">font-size</span>: <span class="css-value">${arrowSize}px</span>;
+  <span class="css-property">pointer-events</span>: <span class="css-value">none</span>;
+  <span class="css-property">transition</span>: <span class="css-value">all 0.3s ease</span>;
+}
+
+<span class="css-selector">.select-wrapper select</span> {
+  <span class="css-property">background-color</span>: <span class="css-value">${document.getElementById('bgColor').value}</span>;
+  <span class="css-property">color</span>: <span class="css-value">${document.getElementById('textColor').value}</span>;
+  <span class="css-property">font-size</span>: <span class="css-value">${document.getElementById('fontSize').value}px</span>;${fontBold ? `
+  <span class="css-property">font-weight</span>: <span class="css-value">bold</span>;` : ''}${fontItalic ? `
+  <span class="css-property">font-style</span>: <span class="css-value">italic</span>;` : ''}
+  <span class="css-property">padding</span>: <span class="css-value">${paddingTB}px ${totalPaddingRight}px ${paddingTB}px ${paddingLR}px</span>;
+  <span class="css-property">border</span>: <span class="css-value">${document.getElementById('borderWidth').value}px ${document.getElementById('borderStyle').value} ${document.getElementById('borderColor').value}</span>;
+  <span class="css-property">border-radius</span>: <span class="css-value">${document.getElementById('borderRadius').value}px</span>;
+  <span class="css-property">cursor</span>: <span class="css-value">pointer</span>;
+  <span class="css-property">appearance</span>: <span class="css-value">none</span>;
+  <span class="css-property">-webkit-appearance</span>: <span class="css-value">none</span>;
+  <span class="css-property">-moz-appearance</span>: <span class="css-value">none</span>;${shadowCSS}
+  <span class="css-property">outline</span>: <span class="css-value">none</span>;
+  <span class="css-property">transition</span>: <span class="css-value">all 0.3s ease</span>;
+}
+
+<span class="css-selector">.select-wrapper select:focus</span>,
+<span class="css-selector">.select-wrapper select:active</span> {
+  <span class="css-property">background-color</span>: <span class="css-value">${document.getElementById('activeBgColor').value}</span>;
+  <span class="css-property">border</span>: <span class="css-value">${document.getElementById('activeBorderWidth').value}px ${document.getElementById('activeBorderStyle').value} ${document.getElementById('activeBorderColor').value}</span>;
+  <span class="css-property">box-shadow</span>: <span class="css-value">0 0 0 4px rgba(69, 80, 230, 0.1)</span>;
+}`;
+
+            generatedCode.innerHTML = code;
+        }
+
+        function copyCode() {
+            const codeText = generatedCode.innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Initial preview
+        updatePreview();
+    </script>
+</body>
+</html>
